@@ -75,7 +75,7 @@ body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(
 <div id="boss"><div class="em" id="bem"></div><div style="flex:1"><div id="bname"></div><div class="hp"><i id="bhp"></i></div><small id="bsub" style="color:var(--mut)"></small></div></div>
 <div id="grid"></div>
 <div class="row"><div id="trash">🗑️ 여기로 드래그해 판매</div><button id="auto">⚡ 자동 융합</button><button id="bonus">🎁 보너스</button></div>
-<div class="row tabs"><button data-t="shop" class="on">🛒 상점</button><button data-t="up">⬆️ 강화</button><button data-t="dex">📖 도감</button><button data-t="ach">🏆 업적</button></div>
+<div class="row tabs"><button data-t="shop" class="on">🛒 상점</button><button data-t="up">⬆️ 강화</button><button data-t="dex">📖 도감</button><button data-t="ach">🏆 업적</button><button data-t="rb">💫 환생</button></div>
 <div id="panel"></div>
 </div>
 <div id="tip"></div><div id="toast"></div>
@@ -86,19 +86,25 @@ const W=[{n:'검',e:'🗡️',a:5,el:'fire'},{n:'도끼',e:'🪓',a:8,el:'earth'
 const EL={fire:['🔥','불꽃',15],ice:['❄️','얼음',190],thunder:['⚡','번개',55],earth:['🪨','대지',30],wind:['🌪️','질풍',140],dark:['🌑','암흑',270],light:['✨','성스러운',50],poison:['☠️','맹독',110],water:['💧','파도',210],void:['🕳️','공허',290],cosmic:['🌌','우주',235]};
 // 보스: [이름, 이모지, 약점]
 const B=[['슬라임','🟢','fire'],['고블린','👺','ice'],['늑대','🐺','thunder'],['골렘','🗿','wind'],['거미','🕷️','light'],['미라','🧟','fire'],['와이번','🐲','thunder'],['악마','👿','light'],['유령왕','👻','fire'],['마왕','😈','ice'],['크라켄','🦑','thunder'],['히드라','🐍','poison'],['리치','💀','light'],['타이탄','🦖','wind'],['세계수의 신','🌳','dark'],['피닉스','🦅','ice'],['전갈왕','🦂','water'],['뱀파이어','🧛','light'],['전투기계','🤖','thunder'],['오니','👹','earth'],['화산신','🌋','ice'],['폭풍신','🌪️','earth'],['우주 수호자','🪐','void'],['외계 제국','👽','poison'],['공허의 지배자','🕳️','cosmic'],['창조신','🌌','void']];
+// ===== 추가 무기 50종 (자동 생성: 공격력 3만부터 1.35배씩 증가, 속성은 순환) =====
+'얼음송곳:🧊,별조각:⭐,달빛활:🌙,무지개칼:🌈,독사창:🐍,전갈침:🦂,거미줄:🕸️,박쥐날개:🦇,늑대송곳니:🐺,불사조:🦅,파도창:🌊,화산포:🌋,눈꽃:❄️,폭풍검:🌪️,선인장:🌵,장미채찍:🌹,해골지팡이:💀,유령낫:👻,악마삼지창:😈,천사의검:👼,로봇팔:🦾,레이저포:🔦,자석:🧲,폭발:💥,불꽃놀이:🎆,나침반:🧭,열쇠:🗝️,종:🔔,북:🥁,나팔:🎺,바이올린:🎻,주사위:🎲,조커:🃏,체스말:♟️,퍼즐:🧩,보석:💎,금화:🪙,보물상자:🧰,지구:🌍,토성:🪐,별똥:🌠,보름달:🌕,공룡이빨:🦖,사자발톱:🦁,맘모스:🐘,상어이빨:🦈,문어촉수:🐙,세균폭탄:🦠,DNA검:🧬,UFO:🛸'.split(',').forEach((s,i)=>{const[n,e]=s.split(':');W.push({n,e,a:Math.round(30000*Math.pow(1.35,i)),el:Object.keys(EL)[i%11]})});
+// ===== 추가 보스 25종 (약점 속성은 순환) =====
+'지옥견:🐕,나락의 기사:🏴,얼음여왕:👸,번개왕:🤴,마그마룡:🔥,심해왕:🐋,독안개:🌫️,거대 골렘:🪨,시간의 마녀:🧙,유성군주:🌠,별의 파괴자:💫,블랙홀:🕳️,은하 황제:🪐,우주 거인:🗿,차원 포식자:👾,시공의 신:⏳,종말의 용:🐉,절대자:👁️,무한의 군주:♾️,원초의 신:🔱,진리:📜,혼돈:🌀,창세:🎇,오메가:⚛️,끝:🔚'.split(',').forEach((s,i)=>{const[n,e]=s.split(':');B.push([n,e,Object.keys(EL)[(i*3+1)%11]])});
 const POS=[[50,52,1],[28,30,.6],[74,30,.55],[26,76,.5],[76,76,.5],[50,12,.45]]; // 파츠 위치와 크기
 const $=s=>document.querySelector(s);
 const fmt=n=>{n=Math.floor(n);if(n<1e3)return n;const u=['K','M','B','T'];let i=-1;let v=n;while(v>=1e3&&i<3){v/=1e3;i++}return v.toFixed(v<10?2:1)+u[i]};
 let S={gold:100,g:Array(25).fill(null),buys:{},up:{inc:0,disc:0,grid:0,fus:0},stage:0,hp:300,dex:{},last:Date.now(),bonusAt:0};
 try{const r=localStorage.getItem('wfuse1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 ['dmg','sale','bgold'].forEach(k=>S.up[k]=S.up[k]||0);
+['rb','sr','om'].forEach(k=>S[k]=S[k]||0);
 let tab='shop',muted=false,AC=null;
 const cells=()=>12+S.up.grid;
 const incMul=()=>1+.1*S.up.inc;
 const power=()=>S.g.reduce((s,w)=>s+(w?w.a:0),0);
-const income=()=>power()*.1*incMul();
+const MUL=()=>(1+.5*S.rb)*(1+3*S.sr)*(1+49*S.om);
+const income=()=>power()*.1*incMul()*MUL();
 const cost=id=>Math.ceil(W[id].a*(W[id].a>20?8:4)*Math.pow(1.1,S.buys[id]||0)*(1-.05*S.up.disc));
-const bossHp=st=>300*Math.pow(2.4,st);
+const bossHp=st=>300*Math.pow(2.4,Math.min(st,26))*Math.pow(1.7,Math.max(0,st-26));
 function beep(f,d=.12,t='triangle'){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200)}
 function fx(x,y,ch,n=8){for(let i=0;i<n;i++){const p=document.createElement('div');p.className='fx';p.textContent=ch;p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.setProperty('--dy',(Math.random()*160-80)+'px');document.body.appendChild(p);setTimeout(()=>p.remove(),800)}}
@@ -132,7 +138,7 @@ const UPS={inc:['💸 수입 증가','+10% 초당 수입',l=>200*Math.pow(1.8,l)
 function panel(){let h='';
 if(tab=='shop')W.forEach((w,id)=>{const c=cost(id);h+=`<button class="item${w.a>20?' myth':''}" data-b="${id}" data-c="${c}"><span class="ic">${w.e}</span><span>${w.n} ${EL[w.el][0]}<small>공격력 ${w.a}</small></span><span class="pr">${fmt(c)}G</span></button>`});
 else if(tab=='up')Object.keys(UPS).forEach(k=>{const u=UPS[k],l=S.up[k],mx=l>=u[3],c=Math.ceil(u[2](l));h+=`<button class="item" data-u="${k}" data-c="${mx?1e99:c}"><span>${u[0]} Lv.${l}<small>${u[1]}</small></span><span class="pr">${mx?'MAX':fmt(c)+'G'}</span></button>`});
-else if(tab=='ach'){S.ach=S.ach||{};ACH.forEach((a,i)=>{h+=`<div class="item btn" style="cursor:default;opacity:${S.ach[i]?1:.55}"><span>${S.ach[i]?'✅':'🔒'} ${a[0]}</span><span class="pr">+${fmt(a[2])}G</span></div>`})}else{const ks=Object.keys(S.dex);h=`<div style="color:var(--mut);font-size:13px">발견한 조합 ${ks.length}개 (완전체는 ★)</div>`;ks.reverse().forEach(k=>{const d=S.dex[k];h+=`<div class="item btn" style="cursor:default"><span class="ic">${d.parts.slice(0,3).map(p=>W[p].e).join('')}</span><span>${d.f>=10?'★ ':''}${d.n}<small>융합 +${d.f}</small></span></div>`})}
+else if(tab=='rb'){h=`<div class="item btn" style="cursor:default"><span>💫 영구 배율 ×${MUL().toFixed(1)}<small>환생P ${S.rb} · 슈퍼 ${S.sr} · 오메가 ${S.om} (수입·피해에 적용)</small></span></div><button class="item" data-r="1"><span>🔄 환생<small>보스 10단계+ 필요 · 현재 +${Math.floor(S.stage/5)}P (P당 +50%)</small></span><span class="pr">${S.stage>=10?'가능':'🔒'}</span></button><button class="item myth" data-r="2"><span>🌟 슈퍼 환생<small>환생P 20+ 필요 · 슈퍼당 ×4 · 환생P 초기화</small></span><span class="pr">${S.rb>=20?'가능':'🔒'}</span></button><button class="item myth" data-r="3"><span>🌌 오메가 환생<small>슈퍼 5+ 필요 · 오메가당 ×50 · 슈퍼 초기화</small></span><span class="pr">${S.sr>=5?'가능':'🔒'}</span></button>`}else if(tab=='ach'){S.ach=S.ach||{};ACH.forEach((a,i)=>{h+=`<div class="item btn" style="cursor:default;opacity:${S.ach[i]?1:.55}"><span>${S.ach[i]?'✅':'🔒'} ${a[0]}</span><span class="pr">+${fmt(a[2])}G</span></div>`})}else{const ks=Object.keys(S.dex);h=`<div style="color:var(--mut);font-size:13px">발견한 조합 ${ks.length}개 (완전체는 ★)</div>`;ks.reverse().forEach(k=>{const d=S.dex[k];h+=`<div class="item btn" style="cursor:default"><span class="ic">${d.parts.slice(0,3).map(p=>W[p].e).join('')}</span><span>${d.f>=10?'★ ':''}${d.n}<small>융합 +${d.f}</small></span></div>`})}
 $('#panel').innerHTML=h;afford()}
 function afford(){document.querySelectorAll('#panel [data-c]').forEach(b=>b.classList.toggle('no',S.gold<+b.dataset.c))}
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -142,10 +148,14 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.datase
 $('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇':'🔊'};
 $('#bonus').onclick=()=>{const n=Date.now();if(n<S.bonusAt)return;const v=Math.max(50,income()*30);S.gold+=v;S.bonusAt=n+60000;toast(`🎁 보너스 +${fmt(v)}G`);beep(660,.3)};
 // ===== 메인 루프 =====
-function boss(dt){const b=B[Math.min(S.stage,B.length-1)],weak=b[2];let dps=0;S.g.forEach(w=>{if(w)dps+=w.a*(w.el.includes(weak)?2:1)});const d=dps*dt*(1+.15*S.up.dmg);S.hp-=d;if(d>0&&Math.random()<.2){const e=$('#bem');e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),90)}
+function boss(dt){const b=B[Math.min(S.stage,B.length-1)],weak=b[2];let dps=0;S.g.forEach(w=>{if(w)dps+=w.a*(w.el.includes(weak)?2:1)});const d=dps*dt*(1+.15*S.up.dmg)*MUL();S.hp-=d;if(d>0&&Math.random()<.2){const e=$('#bem');e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),90)}
 if(S.hp<=0){const mx=bossHp(S.stage),r=mx*.4*(1+.2*S.up.bgold);S.gold+=r;toast(`💀 ${b[0]} 처치! +${fmt(r)}G`);beep(120,.4,'sawtooth');S.stage++;if(S.stage==B.length)setTimeout(()=>toast('🏆 모든 보스를 쓰러뜨렸다! 이후엔 더 강한 신이 계속 나타나요'),2300);S.hp=bossHp(S.stage)}}
 function ui(){const b=B[Math.min(S.stage,B.length-1)];$('#gold').textContent=fmt(S.gold);$('#inc').textContent=fmt(income())+'/s';$('#pow').textContent=fmt(power());$('#bem').textContent=b[1];$('#bname').textContent=`스테이지 ${S.stage+1} · ${b[0]}`;$('#bhp').style.width=Math.max(0,S.hp/bossHp(S.stage)*100)+'%';$('#bsub').textContent=`약점 ${EL[b[2]][0]} ${EL[b[2]][1]} · HP ${fmt(Math.max(0,S.hp))}`;const l=Math.ceil((S.bonusAt-Date.now())/1000);$('#bonus').textContent=l>0?`🎁 ${l}s`:'🎁 보너스';$('#bonus').classList.toggle('no',l>0);afford()}
-const ACH=[['🔨 융합 10번',()=>(S.fc||0)>=10,500],['⚒️ 융합 50번',()=>(S.fc||0)>=50,5000],['🏭 융합 200번',()=>(S.fc||0)>=200,60000],['⭐ +5 무기 만들기',()=>S.g.some(w=>w&&w.f>=5),3000],['👑 완전체 만들기',()=>Object.keys(S.dex).some(k=>k.endsWith('*')),50000],['📖 도감 10개',()=>Object.keys(S.dex).length>=10,2000],['📚 도감 30개',()=>Object.keys(S.dex).length>=30,30000],['💀 보스 5단계',()=>S.stage>=5,5000],['🐲 보스 10단계',()=>S.stage>=10,80000],['🌌 모든 보스 클리어',()=>S.stage>=B.length,500000],['📜 도감 60개',()=>Object.keys(S.dex).length>=60,300000],['☄️ 신화 무기 보유',()=>S.g.some(w=>w&&w.a>=1000),200000],['🔥 완전체 3개 보유',()=>S.g.filter(w=>w&&w.f>=10).length>=3,2000000],['🏭 융합 1000번',()=>(S.fc||0)>=1000,5000000]];
+// ===== 환생 시스템 (두 번 눌러 확정) =====
+function resetG(){S.gold=100;S.g=Array(25).fill(null);S.buys={};S.up={inc:0,disc:0,grid:0,fus:0,dmg:0,sale:0,bgold:0};S.stage=0;S.hp=300}
+let pend=0;
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const l=+b.dataset.r;const ok=l==1?S.stage>=10:l==2?S.rb>=20:S.sr>=5;if(!ok)return toast('조건이 부족해요');if(pend!=l){pend=l;return toast('⚠️ 진행 상황이 초기화돼요! 한 번 더 누르면 확정')}pend=0;if(l==1)S.rb+=Math.floor(S.stage/5);else if(l==2){S.sr++;S.rb=0}else{S.om++;S.sr=0;S.rb=0}resetG();S.ach=S.ach||{};beep(1000,.6,'square');toast(['','🔄 환생!','🌟 슈퍼 환생!','🌌 오메가 환생!'][l]);drawGrid();panel()});
+const ACH=[['🔨 융합 10번',()=>(S.fc||0)>=10,500],['⚒️ 융합 50번',()=>(S.fc||0)>=50,5000],['🏭 융합 200번',()=>(S.fc||0)>=200,60000],['⭐ +5 무기 만들기',()=>S.g.some(w=>w&&w.f>=5),3000],['👑 완전체 만들기',()=>Object.keys(S.dex).some(k=>k.endsWith('*')),50000],['📖 도감 10개',()=>Object.keys(S.dex).length>=10,2000],['📚 도감 30개',()=>Object.keys(S.dex).length>=30,30000],['💀 보스 5단계',()=>S.stage>=5,5000],['🐲 보스 10단계',()=>S.stage>=10,80000],['🌌 모든 보스 클리어',()=>S.stage>=B.length,500000],['📜 도감 60개',()=>Object.keys(S.dex).length>=60,300000],['☄️ 신화 무기 보유',()=>S.g.some(w=>w&&w.a>=1000),200000],['🔥 완전체 3개 보유',()=>S.g.filter(w=>w&&w.f>=10).length>=3,2000000],['🏭 융합 1000번',()=>(S.fc||0)>=1000,5000000],['🔄 첫 환생',()=>S.rb>0||S.sr>0||S.om>0,1000000],['🌟 슈퍼 환생',()=>S.sr>0||S.om>0,50000000],['🌌 오메가 환생',()=>S.om>0,5e9]];
 function chk(){S.ach=S.ach||{};ACH.forEach((a,i)=>{if(!S.ach[i]&&a[1]()){S.ach[i]=1;const r=Math.max(a[2],income()*120);S.gold+=r;toast(`🏆 업적 달성! ${a[0]} +${fmt(r)}G`);beep(990,.4,'square');if(tab=='ach')panel()}})}
 let lt=Date.now();setInterval(()=>{const n=Date.now(),dt=Math.min((n-lt)/1000,1);lt=n;S.gold+=income()*dt;boss(dt);chk();ui()},100);
 function save(){try{S.last=Date.now();localStorage.setItem('wfuse1',JSON.stringify(S))}catch(e){}}
